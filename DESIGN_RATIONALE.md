@@ -867,6 +867,7 @@ Nothing else in the report changes, and nothing the learner sees changes. App ve
 - Feedback uses the design's calm colours: right in the design's green on a soft green box, a miss in its rust on a soft rust box (was bright red on pink).
 - The four operation colours and the three result colours (Score, Accuracy, Time) are the design's subject colours: addition and Score stay the same blue, division and Accuracy the same teal; multiplication and Time move from purple to the design's violet, subtraction from orange to its amber.
 - Light only, as every student screen in Compass is.
+- Exceptions kept on purpose: the voice and type switches stay 38 px tall, as before, because a 44 px switch would move the keypad (the layout comes first here); the fireworks canvas keeps its own bright colours (a celebration, not text). The operation colours are used for large text (the 72 px sign and the result numbers), where 3:1 is enough; subtraction's amber is the lowest at about 3.1:1 on its tint.
 
 **What does not change**: the layout, exactly. The vertical problem with the operator on the left and the rule under it, the answer box with its ✓ or ✗, the voice switch, the 3 by 4 keypad, the progress line, the results with the review table, the fireworks over 85%, and every rule of practice and reporting.
 
