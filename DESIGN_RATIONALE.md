@@ -857,6 +857,23 @@ Nothing else in the report changes, and nothing the learner sees changes. App ve
 
 **Tests**: `tests/facts.test.js` checks the table above for every grade, that the start is never level 4 and never below 1, which test scores count (math, with a percentile, from the last year, the newest), that a learner with nothing known starts at level 1, the first name, and that a staircase started at level 3 drops on a miss and needs 3 to climb back. `tests/speech.test.js` checks reading the student from the note, a name with an accent, and damaged or missing notes. Checked in Chromium with stand-in notes: grade 5 with no record starts Addition at level 3 (first problem 7 + 7) and both `part` reports have `startLevel: 3`; grade 5 with a math percentile of 10 starts at level 2; the same learner with a record starts from the record, with no `startLevel`; no note or a damaged note starts at level 1 with "Practice done ✓"; with a name the heading reads "Practice done, Zoë ✓". No page errors.
 
+### Decision 36: The Compass Design's Tokens and Typeface, Layout Unchanged (7 December 2026)
+
+**Decision**: Automath wears Compass's design system ("Chalk & Obsidian"), from the token file every Compass screen and first-party app shares. App version 1.24.
+
+- `ui/tokens.css` and `ui/fonts/` are a copy of Compass's `compass/design/` (colour tokens, the Inter typeface under the SIL Open Font License). The page links the tokens; every colour in its style block is a `--c-*` token, so nothing is written twice.
+- Inter replaces the system font, and every number on the page lines up (`tabular-nums`).
+- Buttons are obsidian pills; the keypad's keys are white with a quiet 1 px border and 10 px corners and dip 1 px when pressed; Enter (on the keypad and after a spoken answer) is obsidian instead of blue.
+- Feedback uses the design's calm colours: right in the design's green on a soft green box, a miss in its rust on a soft rust box (was bright red on pink).
+- The four operation colours and the three result colours (Score, Accuracy, Time) are the design's subject colours: addition and Score stay the same blue, division and Accuracy the same teal; multiplication and Time move from purple to the design's violet, subtraction from orange to its amber.
+- Light only, as every student screen in Compass is.
+
+**What does not change**: the layout, exactly. The vertical problem with the operator on the left and the rule under it, the answer box with its ✓ or ✗, the voice switch, the 3 by 4 keypad, the progress line, the results with the review table, the fireworks over 85%, and every rule of practice and reporting.
+
+**Why**: one look across Compass and its apps, from one file, so a later change to the design is a file copy here and not an edit. The single-file rule (PROJECT_CONTEXT.md) bends for this one shared stylesheet and its font, as it does for the voice kit loaded from Compass.
+
+**Alternatives considered**: pasting the tokens into the style block (a second copy that drifts from Compass's); loading them from a Compass server (the page would lose its look when opened on its own).
+
 ## Lessons Learned
 
 ### 1. Simplicity is Hard

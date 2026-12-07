@@ -16,6 +16,8 @@ Before making **any changes** to this project, you MUST read these two documents
    - Design decisions log with alternatives considered
    - Lessons learned and open questions
 
+3. **How it looks**: the Compass design guidelines, `compass/docs/design/README.md` in the Compass repository (sigmaschools/compass-lab). `ui/` is a copy of Compass's `compass/design/`; update it by copying, and use `--c-*` tokens for any colour (Decision 36).
+
 ## Why This Matters
 
 Automath is built on specific learning science principles and design constraints. Every feature, every UI choice, and every piece of code has intentional reasoning behind it. Making changes without understanding this context risks:

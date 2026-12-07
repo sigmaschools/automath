@@ -16,6 +16,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Automath - Math Practice</title>
+    <!-- The Compass design's tokens and the Inter typeface (ui/, copied from Compass's
+         compass/design; Decision 36). Light only, as every student screen is. -->
+    <link rel="stylesheet" href="ui/tokens.css">
     <style>
         * {
             margin: 0;
@@ -24,9 +27,11 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            background: #ffffff;
-            color: #000000;
+            font-family: var(--c-font-ui);
+            font-variant-numeric: tabular-nums;
+            -webkit-font-smoothing: antialiased;
+            background: var(--c-bg);
+            color: var(--c-ink);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -54,20 +59,33 @@
             display: block;
         }
 
+        /* An obsidian pill with a pressed-paper edge (the Compass design). */
         button {
-            background: #000000;
-            color: #ffffff;
+            background: var(--c-accent);
+            color: var(--c-accent-ink);
             border: none;
             padding: 16px 32px;
+            min-height: 44px;
             font-size: 16px;
+            font-weight: 600;
             cursor: pointer;
-            border-radius: 4px;
+            border-radius: var(--c-radius-pill);
             font-family: inherit;
-            transition: opacity 0.2s;
+            box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.08);
+            transition: background-color 0.14s, transform 0.11s;
         }
 
         button:hover {
-            opacity: 0.8;
+            background: var(--c-accent-hover);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:focus-visible {
+            outline: 2.5px solid var(--c-focus);
+            outline-offset: 2px;
         }
 
         .problem-container {
@@ -104,7 +122,7 @@
             left: 28px;
             width: 50px;
             text-align: left;
-            color: var(--op-color, #000000);
+            color: var(--op-color, var(--c-ink));
         }
 
         /* Each operation has its own color: a bar along the top of the problem
@@ -116,13 +134,15 @@
             border-radius: 10px;
             overflow: hidden;
             padding-top: 30px;
-            background: linear-gradient(var(--op-tint), #ffffff 45%);
+            background: linear-gradient(var(--op-tint), var(--c-bg) 45%);
         }
 
-        .problem-container[data-op="addition"]       { --op-color: #2563eb; --op-tint: #eff6ff; }
-        .problem-container[data-op="subtraction"]    { --op-color: #d97706; --op-tint: #fffbeb; }
-        .problem-container[data-op="multiplication"] { --op-color: #7c3aed; --op-tint: #f5f3ff; }
-        .problem-container[data-op="division"]       { --op-color: #0f766e; --op-tint: #f0fdfa; }
+        /* The operation colours are the design's subject colours (ui/tokens.css). */
+        .problem-container[data-op]                  { --op-tint: color-mix(in srgb, var(--op-color) 7%, var(--c-bg)); }
+        .problem-container[data-op="addition"]       { --op-color: var(--c-sub-math); }
+        .problem-container[data-op="subtraction"]    { --op-color: var(--c-sub-social); }
+        .problem-container[data-op="multiplication"] { --op-color: var(--c-sub-reading); }
+        .problem-container[data-op="division"]       { --op-color: var(--c-sub-writing); }
 
 
         .input-container {
@@ -137,13 +157,13 @@
             top: 50%;
             transform: translateY(-50%);
             font-size: 48px;
-            color: #ef4444;
+            color: var(--c-miss);
             pointer-events: none;
         }
 
         /* The green tick beside a right answer (Decision 26) */
         .answer-mark.right {
-            color: #22c55e;
+            color: var(--c-good);
         }
 
         input[type="number"] {
@@ -151,14 +171,15 @@
             padding: 15px 20px;
             padding-right: 60px;
             border: none;
-            border-top: 3px solid #000000;
+            border-top: 3px solid var(--c-ink);
             border-radius: 0;
             width: 100%;
             text-align: right;
             font-family: inherit;
             transition: background-color 0.2s, border-color 0.2s;
             box-sizing: border-box;
-            background-color: #f5f5f5;
+            background-color: var(--c-quiet);
+            color: var(--c-ink);
             -moz-appearance: textfield;
             appearance: textfield;
         }
@@ -173,48 +194,48 @@
 
         input[type="number"]:focus {
             outline: none;
-            border-top-color: #000000;
+            border-top-color: var(--c-ink);
         }
 
         input[type="number"].correct {
-            background-color: #e8f5e9;
-            border-top-color: #22c55e;
-            color: #22c55e;
+            background-color: var(--c-good-soft);
+            border-top-color: var(--c-good-bar);
+            color: var(--c-good);
             caret-color: transparent;
         }
 
         input[type="number"].incorrect {
-            background-color: #ffebee;
-            border-top-color: #ef4444;
-            color: #ef4444;
+            background-color: var(--c-miss-soft);
+            border-top-color: var(--c-miss);
+            color: var(--c-miss);
             caret-color: transparent;
         }
 
         /* After a miss, once the wrong answer has shown: the right answer,
            in green on a green box, with no mark beside it (Decision 28) */
         input[type="number"].corrected {
-            background-color: #e8f5e9;
-            border-top-color: #22c55e;
-            color: #15803d;
+            background-color: var(--c-good-soft);
+            border-top-color: var(--c-good-bar);
+            color: var(--c-good);
             caret-color: transparent;
         }
 
         input[type="number"]::placeholder {
             font-size: 72px;
-            color: #cccccc;
+            color: var(--c-line-strong);
         }
 
         input[type="number"].correct::placeholder {
-            color: #22c55e;
+            color: var(--c-good);
         }
 
         input[type="number"].incorrect::placeholder {
-            color: #ef4444;
+            color: var(--c-miss);
         }
 
         .progress {
             font-size: 14px;
-            color: #666;
+            color: var(--c-muted);
             margin-top: 20px;
         }
 
@@ -240,7 +261,7 @@
             font-size: 14px;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #666;
+            color: var(--c-muted);
         }
 
         .review-section {
@@ -254,7 +275,7 @@
             margin-bottom: 20px;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #666;
+            color: var(--c-muted);
         }
 
         .review-table {
@@ -263,33 +284,33 @@
             margin: 0 auto;
             border-collapse: collapse;
             font-size: 24px;
-            color: #333333;
+            color: var(--c-ink);
         }
 
         .review-table th {
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #666;
+            color: var(--c-muted);
             font-weight: 400;
             padding: 10px;
             text-align: center;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid var(--c-line-hover);
         }
 
         .review-table td {
             padding: 12px;
             text-align: center;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--c-line);
         }
 
         .review-table tr.correct {
-            background-color: #ffffff;
+            background-color: var(--c-bg);
         }
 
         .review-table tr.incorrect {
-            background-color: #ffebee;
-            color: #ef4444;
+            background-color: var(--c-miss-soft);
+            color: var(--c-miss);
         }
 
         .review-table .problem-col {
@@ -299,11 +320,11 @@
 
         .review-table .feedback-icon {
             font-size: 20px;
-            color: #22c55e;
+            color: var(--c-good);
         }
 
         .review-table .feedback-icon.incorrect {
-            color: #ef4444;
+            color: var(--c-miss);
         }
 
         .hidden {
@@ -313,7 +334,7 @@
         /* Facts mastered so far (Compass runs with a fact record, Decision 19) */
         .mastery {
             font-size: 17px;
-            color: #555555;
+            color: var(--c-muted);
             margin-top: 14px;
             line-height: 1.6;
         }
@@ -332,12 +353,12 @@
 
         /* Each number on a score screen has its own color, so the three values
            read apart at a glance. The same colors mark the summary columns. */
-        .result-item.score .result-value, .summary-table td.score { color: #2563eb; }
-        .result-item.accuracy .result-value, .summary-table td.accuracy { color: #0f766e; }
-        .result-item.time .result-value, .summary-table td.time { color: #7c3aed; }
-        .result-item.score .result-label { color: #2563eb; }
-        .result-item.accuracy .result-label { color: #0f766e; }
-        .result-item.time .result-label { color: #7c3aed; }
+        .result-item.score .result-value, .summary-table td.score { color: var(--c-sub-math); }
+        .result-item.accuracy .result-value, .summary-table td.accuracy { color: var(--c-sub-writing); }
+        .result-item.time .result-value, .summary-table td.time { color: var(--c-sub-reading); }
+        .result-item.score .result-label { color: var(--c-sub-math); }
+        .result-item.accuracy .result-label { color: var(--c-sub-writing); }
+        .result-item.time .result-label { color: var(--c-sub-reading); }
         .result-item .result-label { font-weight: 600; }
 
         /* On-screen number pad for touch screens (Decision 18) */
@@ -354,10 +375,12 @@
         }
 
         .keypad button {
-            background: #f5f5f5;
-            color: #000000;
-            border: 1px solid #dddddd;
-            border-radius: 10px;
+            background: var(--c-surface);
+            color: var(--c-ink);
+            border: 1px solid var(--c-line-hover);
+            border-radius: var(--c-radius-ctrl);
+            box-shadow: none;
+            font-weight: 500;
             font-size: 30px;
             height: 64px;
             padding: 0;
@@ -366,14 +389,18 @@
             user-select: none;
         }
 
+        .keypad button:hover {
+            background: var(--c-page);
+        }
+
         .keypad button:active {
-            background: #e5e5e5;
+            background: var(--c-accent-soft);
         }
 
         .keypad button.key-enter {
-            background: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
+            background: var(--c-accent);
+            border-color: var(--c-accent);
+            color: var(--c-accent-ink);
             font-size: 22px;
             font-weight: 600;
         }
@@ -398,8 +425,10 @@
 
         #voiceBtn {
             background: transparent;
-            color: #737373;
-            border: 1px solid #dddddd;
+            color: var(--c-muted);
+            border: 1px solid var(--c-line-hover);
+            box-shadow: none;
+            min-height: 0;
             border-radius: 999px;
             font-size: 16px;
             font-weight: 500;
@@ -412,22 +441,30 @@
             touch-action: manipulation;
         }
 
+        #voiceBtn:hover, #typeBtn:hover {
+            background: var(--c-quiet);
+        }
+
+        #voiceBtn.on:hover {
+            background: var(--c-good-soft);
+        }
+
         #voiceBtn svg {
             width: 18px;
             height: 18px;
         }
 
         #voiceBtn.on {
-            color: #16a34a;
-            border-color: #86efac;
-            background: #f0fdf4;
+            color: var(--c-good);
+            border-color: color-mix(in srgb, var(--c-good-bar) 50%, var(--c-bg));
+            background: var(--c-good-soft);
         }
 
         #voiceBtn.on .voice-dot {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #16a34a;
+            background: var(--c-good);
             animation: voice-pulse 1.2s ease-in-out infinite;
         }
 
@@ -439,7 +476,7 @@
         .voice-note {
             margin-top: 8px;
             font-size: 15px;
-            color: #737373;
+            color: var(--c-muted);
         }
 
         .voice-note.hidden {
@@ -468,7 +505,7 @@
 
         .listen-caption {
             font-size: 16px;
-            color: #737373;
+            color: var(--c-muted);
             min-height: 22px;
             margin: 4px 0 6px 0;
         }
@@ -481,10 +518,10 @@
             height: 64px;
             margin: 6px 0 10px 0;
             padding: 0;
-            background: #2563eb;
-            border: 1px solid #2563eb;
-            border-radius: 10px;
-            color: #ffffff;
+            background: var(--c-accent);
+            border: 1px solid var(--c-accent);
+            border-radius: var(--c-radius-ctrl);
+            color: var(--c-accent-ink);
             font-size: 22px;
             font-weight: 600;
             touch-action: manipulation;
@@ -500,8 +537,10 @@
 
         #typeBtn {
             background: transparent;
-            color: #737373;
-            border: 1px solid #dddddd;
+            color: var(--c-muted);
+            border: 1px solid var(--c-line-hover);
+            box-shadow: none;
+            min-height: 0;
             border-radius: 999px;
             font-size: 16px;
             font-weight: 500;
@@ -1463,7 +1502,7 @@
         // one. On alternate days the operations are interleaved in one set
         // (`runMode` below).
         // The practice rules themselves live in AutomathCore, above.
-        const APP_VERSION = '1.23.0';
+        const APP_VERSION = '1.24.0';
         const OPERATIONS = ['addition', 'subtraction', 'multiplication', 'division'];
         const OPERATION_NAMES = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division' };
         const FEEDBACK_MS = 400;     // a right answer: its number and a tick, then the next problem
@@ -2458,7 +2497,7 @@
                     correctCell.innerHTML = '<span class="feedback-icon">✓</span>';
                 } else {
                     correctCell.textContent = item.correctAnswer;
-                    correctCell.style.color = '#333333';
+                    correctCell.style.color = 'var(--c-ink)';
                 }
                 row.appendChild(correctCell);
 
