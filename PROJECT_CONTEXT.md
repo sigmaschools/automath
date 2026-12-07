@@ -15,7 +15,7 @@
 - **Secondary**: Teachers and parents facilitating daily math practice
 
 ### Key Characteristics
-- Single-file HTML application (no dependencies, no build process)
+- Single-file HTML application (no dependencies, no build process); the Compass design's tokens and typeface sit beside it in `ui/` (Decision 36)
 - Adaptive progressive difficulty based on real-time performance
 - Clean, minimal interface free of distracting elements
 - Runs entirely in-browser with no backend required
