@@ -1523,7 +1523,7 @@
         // one. On alternate days the operations are interleaved in one set
         // (`runMode` below).
         // The practice rules themselves live in AutomathCore, above.
-        const APP_VERSION = '1.26.0';
+        const APP_VERSION = '1.27.0';
         const OPERATIONS = ['addition', 'subtraction', 'multiplication', 'division'];
         const OPERATION_NAMES = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division' };
         const FEEDBACK_MS = 400;     // a right answer: its number and a tick, then the next problem
@@ -1716,8 +1716,44 @@
             ear: null,        // kit: the hands-free listener
             held: null,       // { n, heard, ms }: a heard number in the box, waiting for Enter (Decision 31)
             last: null,       // { values, text }: what was last heard for this problem, for the report
-            others: false     // another number was heard for this problem first (Decision 38)
+            others: false,    // another number was heard for this problem first (Decision 38)
+            mic: null,        // kit: how loud the microphone was during this problem (Decision 39)
+            roomDone: { answers: 0, withOthers: 0, others: 0 }, // kit: counts from listeners already stopped
+            roomSent: { answers: 0, withOthers: 0, others: 0 }  // kit: counts already in a part report
         };
+
+        // How loud the microphone was while a problem was on screen, so a
+        // slow spoken answer can be told apart later: a loud room, a quiet
+        // voice, or a voice heard loud and clear that the recognizer still
+        // did not take (Decision 39). Levels only; no sound is kept.
+        function micNote(level) {
+            if (!voice.mic) return;
+            voice.mic.peak = Math.max(voice.mic.peak, level);
+            voice.mic.bins[Math.min(19, Math.floor(level * 20))]++;
+            voice.mic.n++;
+        }
+        function micSummary() {
+            const m = voice.mic;
+            if (!m || m.n === 0) return undefined;
+            let seen = 0, room = 0;
+            for (let i = 0; i < 20; i++) { seen += m.bins[i]; if (seen * 2 >= m.n) { room = (i + 0.5) / 20; break; } }
+            return { peak: Math.round(m.peak * 100) / 100, room: Math.round(room * 100) / 100 };
+        }
+        // What the kit's listeners heard of the room since the last part
+        // report: answers, answers heard among other words, other words alone.
+        function roomSinceReport() {
+            if (voiceEngine !== 'kit') return undefined;
+            const now = { ...voice.roomDone };
+            const r = voice.ear && voice.ear.room;
+            if (r) { now.answers += r.answers || 0; now.withOthers += r.withOthers || 0; now.others += r.others || 0; }
+            const since = {
+                answers: now.answers - voice.roomSent.answers,
+                withOthers: now.withOthers - voice.roomSent.withOthers,
+                others: now.others - voice.roomSent.others
+            };
+            voice.roomSent = now;
+            return since.answers || since.withOthers || since.others ? since : undefined;
+        }
 
         // The largest answer of each operation's facts, so the kit can report a
         // number without waiting to hear whether it grows ("seven" → "seventy").
@@ -1889,6 +1925,7 @@
                 if (k !== null) {
                     closeMeter();
                     level = k;
+                    if (awaitingAnswer) micNote(k);
                 } else {
                     openMeter();
                     const m = meterLevel();
@@ -2003,7 +2040,15 @@
         }
 
         function stopKit() {
-            if (voice.ear) { try { voice.ear.stop(); } catch (e) { /* stopped */ } }
+            if (voice.ear) {
+                const r = voice.ear.room;
+                if (r) {
+                    voice.roomDone.answers += r.answers || 0;
+                    voice.roomDone.withOthers += r.withOthers || 0;
+                    voice.roomDone.others += r.others || 0;
+                }
+                try { voice.ear.stop(); } catch (e) { /* stopped */ }
+            }
             voice.ear = null;
             voice.state = null;
         }
@@ -2070,6 +2115,7 @@
             voice.held = null;
             voice.last = null;
             voice.others = false;
+            voice.mic = { peak: 0, n: 0, bins: new Array(20).fill(0) };
             if (voiceEngine === 'kit') {
                 renderVoice();
                 if (voice.ear) {
@@ -2300,6 +2346,8 @@
             // the microphone on and typed instead (Decision 38).
             const voiceTrouble = voice.on && (voice.others || !spoken);
             voice.others = false;
+            const mic = voice.on ? micSummary() : undefined;
+            voice.mic = null;
             const isCorrect = userAnswer === currentProblemData.answer;
             const wait = showFeedback(isCorrect, userAnswer);
 
@@ -2328,6 +2376,7 @@
                 ms: ms,
                 voice: !!spoken,
                 voiceTrouble: voiceTrouble,
+                mic: mic,
                 heard: heard
             });
 
@@ -2479,8 +2528,10 @@
                     voice: item.voice || undefined,
                     heard: item.heard,
                     voiceTrouble: item.voiceTrouble || undefined,
+                    mic: item.mic,
                     outlier: item.ms != null && item.ms > AutomathCore.OUTLIER_MS
                 })),
+                voiceRoom: roomSinceReport(),
                 appVersion: APP_VERSION
             };
             putReport(report);
