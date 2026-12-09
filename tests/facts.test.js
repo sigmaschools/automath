@@ -455,3 +455,16 @@ test('new facts still wait while several facts are being missed (Decision 37)', 
     const plan = F.planSession(rec, op, DAY, seeded(2));
     assert.equal(plan.filter(p => factOf(rec, op, p.key).s === F.UNSEEN).length, 0);
 });
+
+test('a right answer with no time changes nothing, as one slowed by the microphone is sent (Decision 38)', () => {
+    const rec = F.create(DAY);
+    const op = 'subtraction';
+    F.recordAnswer(rec, op, '4,1,−', true, null, DAY);
+    assert.equal(factOf(rec, op, '4,1,−').s, F.UNSEEN);
+    F.recordAnswer(rec, op, '4,1,−', true, FAST, DAY);
+    assert.equal(factOf(rec, op, '4,1,−').s, F.FLUENT);
+    F.recordAnswer(rec, op, '4,1,−', true, null, DAY + 3);
+    assert.equal(factOf(rec, op, '4,1,−').s, F.FLUENT, 'an untimed answer neither demotes nor credits');
+    F.recordAnswer(rec, op, '4,1,−', false, null, DAY + 3);
+    assert.equal(factOf(rec, op, '4,1,−').s, F.LEARNING, 'a wrong answer still counts');
+});
