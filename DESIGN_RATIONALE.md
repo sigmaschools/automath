@@ -875,6 +875,25 @@ Nothing else in the report changes, and nothing the learner sees changes. App ve
 
 **Alternatives considered**: pasting the tokens into the style block (a second copy that drifts from Compass's); loading them from a Compass server (the page would lose its look when opened on its own).
 
+### Decision 37: New Facts Keep Coming for a Learner Who Is Right but Slow (9 December 2026)
+
+**Decision**: Four changes to how a practice day is chosen from the fact record (Decision 19). App version 1.25.0.
+
+1. **A right answer after more than 30 seconds is not recorded.** It is already marked `outlier` in the report (Decision 18). It says the learner looked away or the microphone missed them, not how well they know the fact, so it no longer sends the fact back to Learning. A wrong answer still counts however long it took.
+2. **Only weak facts hold back new ones.** New facts still wait while 6 or more facts are weak, but a fact is weak now only when its weakness has reached 4: one wrong answer, or a slow answer again and again. A fact answered right but slow once is still practised until it is fast, alongside new ones.
+3. **The first 2 new facts come before the reviews.** While new facts are allowed, the first 2 are placed before the due reviews, so a day already full of facts being made fast still brings something new. Reviews keep at least 2 places.
+4. **Rule facts come last.** New facts are still introduced tier by tier, but rule facts (n × 1, n × 0, n + 0, n − 0, n ÷ 1) come after every other fact. They are known by rule and at most 3 are asked in a set, so each one introduced took a new fact's place.
+
+**Why**: a grade 5 learner who answered 95% to 100% of his facts right every day for five weeks was still being asked 1 × 1, 2 × 3, 4 − 1 and 11 − 2 every day, and his record showed almost no new facts in that time (multiplication: 80 facts never asked on 5 November, 76 on 8 December; division: 132 and 126). His answers were right but often over the fluency limit, out loud on a tablet, with some after half a minute or more. Each slow answer sent a fact back to Learning, so 6 to 12 facts were always Learning, and while 6 are Learning no new facts come (Decision 19). The facts he was slow on were the ones he was asked, so the same easy facts came back every day. Speed still matters for a fact to be Fluent or Mastered (accuracy first, then speed); what changes is that right-but-slow answers no longer stop the table moving on. Practice was far easier than the 80% to 85% first-try target, and a few facts were asked every day for weeks rather than at spaced intervals.
+
+**Replay**: his last record played forward 20 days with every answer right and response times drawn from his real ones (three random seeds). Before: unseen facts after 20 days, addition 66, subtraction 113 to 125, multiplication 63 to 69, division 124 to 126 (from 69, 129, 76, 126). After: 27 to 34, 87 to 90, 35 to 41, 83 to 90. The replay used his record from outside the repository; nothing of it is kept here.
+
+**Simulation** (`node tests/simulate-days.js`, graduation days for + − × ÷, and right % overall): knows almost every fact 49, 94, 48, 67 at 94.0% (was 55, 91, 48, 73 at 94.4%); knows the easy half 111, 164, 87, 179 at 88.0% (was 124, 158, 96, 140 at 90.8%); weak on the 8s and 9s 61, 64, 88, 105 at 91.2% (was 71, 103, 97, 105 at 92.5%); knows few and learns slowly 176, —, 158, — at 85.2% (was 172, —, 170, — at 88.1%). Most operations graduate sooner; accuracy falls by 0.4 to 3 points, staying in or above the 80% to 85% band practice aims for.
+
+**Alternatives considered**: always adding new facts however many are missed (in simulation, learners who miss many facts fell to about 71% right in their first month, too hard); not counting a slow answer at all (it would let a counted-on-fingers fact reach Mastered); placing a learner by grade again on each visit (Decision 35 places only a learner with no record, and a placement would not stop the stall).
+
+**Tests**: `tests/facts.test.js` checks that a right answer after 45 s changes nothing and a wrong one still counts; that new facts come while many facts are right but not yet fast; that they still wait while 6 facts are being missed; that rule facts come after the other new facts; and that a learner who is always right, often slow and sometimes away for a minute meets new facts every day for 20 days. The four new behaviours fail on 1.24.0.
+
 ## Lessons Learned
 
 ### 1. Simplicity is Hard

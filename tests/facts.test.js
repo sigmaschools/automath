@@ -376,3 +376,82 @@ test('the staircase can start above level 1 and still drops on a miss (Decision 
     core.recordAnswer(s, true, true);
     assert.equal(s.level, 3);
 });
+
+// Decision 37: a learner who gets every fact right but often answers slowly
+// (out loud, or looking away) kept the same few easy facts for weeks, because
+// each slow answer made a fact weaker and no new facts came while six or more
+// were being learned.
+test('a right answer after half a minute changes nothing; a wrong one still counts (Decision 37)', () => {
+    const rec = F.create(DAY);
+    const op = 'multiplication';
+    F.recordAnswer(rec, op, '6,7,×', true, 45000, DAY);
+    assert.equal(factOf(rec, op, '6,7,×').s, F.UNSEEN, 'a right answer after 45 s is not recorded');
+    F.recordAnswer(rec, op, '6,7,×', true, SLOW, DAY);
+    assert.equal(factOf(rec, op, '6,7,×').s, F.LEARNING, 'right but slow is practised until fast');
+    F.recordAnswer(rec, op, '6,8,×', false, 45000, DAY);
+    assert.equal(factOf(rec, op, '6,8,×').s, F.LEARNING, 'a wrong answer counts however slow');
+    assert.ok(factOf(rec, op, '6,8,×').w >= 4);
+});
+
+test('new facts keep coming while many facts are right but not yet fast (Decision 37)', () => {
+    const rand = seeded(9);
+    for (let run = 0; run < 100; run++) {
+        const rec = F.create(DAY);
+        const op = 'division';
+        // Twelve facts right but not yet fast (one slow answer each), the
+        // rest of the first two tiers known.
+        let learning = 0;
+        F.TABLE[op].forEach(f => {
+            const x = factOf(rec, op, f.key);
+            if (f.tier > 2) return;
+            if (learning < 12 && !f.trivial) { x.s = F.LEARNING; x.w = 2; x.due = DAY; learning++; }
+            else { x.s = F.MASTERED; x.d = 3; x.i = 3; x.due = DAY + 1 + Math.floor(rand() * 20); }
+        });
+        const plan = F.planSession(rec, op, DAY, rand);
+        assert.equal(plan.length, F.SESSION);
+        const fresh = plan.filter(p => factOf(rec, op, p.key).s === F.UNSEEN);
+        assert.ok(fresh.length >= 2, `only ${fresh.length} new facts: ${plan.map(p => p.key).join(' ')}`);
+    }
+});
+
+test('rule facts (n × 1, n × 0) come after every other new fact (Decision 37)', () => {
+    const rec = F.create(DAY);
+    const op = 'multiplication';
+    F.TABLE[op].forEach(f => {
+        if (f.tier <= 2 && !f.trivial) Object.assign(factOf(rec, op, f.key), { s: F.MASTERED, d: 3, i: 3, due: DAY + 30 });
+    });
+    const plan = F.planSession(rec, op, DAY, seeded(3));
+    const fresh = plan.filter(p => factOf(rec, op, p.key).s === F.UNSEEN).map(p => F.TABLE[op].find(f => f.key === p.key));
+    assert.ok(fresh.length > 0);
+    assert.ok(fresh.every(f => !f.trivial && f.tier === 3), fresh.map(f => f.key).join(' '));
+});
+
+test('an always-right learner who is often slow still moves through the table (Decision 37)', () => {
+    const rand = seeded(11);
+    const rec = F.create(DAY);
+    const op = 'multiplication';
+    const unseenBy = [];
+    for (let day = DAY; day < DAY + 20; day++) {
+        const plan = F.planSession(rec, op, day, rand);
+        // Half the answers slow, one in ten after the learner looked away.
+        plan.forEach(p => F.recordAnswer(rec, op, p.key, true, rand() < 0.1 ? 60000 : rand() < 0.5 ? 6500 : FAST, day));
+        unseenBy.push(F.counts(rec, op).unseen);
+    }
+    for (let k = 1; k < unseenBy.length; k++) {
+        assert.ok(unseenBy[k] < unseenBy[k - 1] || unseenBy[k] === 0, `day ${k + 1} brought no new facts: ${unseenBy.join(' ')}`);
+    }
+});
+
+test('new facts still wait while several facts are being missed (Decision 37)', () => {
+    const rec = F.create(DAY);
+    const op = 'division';
+    let missed = 0;
+    F.TABLE[op].forEach(f => {
+        const x = factOf(rec, op, f.key);
+        if (f.tier > 2) return;
+        if (missed < 6 && !f.trivial) { x.s = F.LEARNING; x.w = 4; x.due = DAY; missed++; }
+        else { x.s = F.MASTERED; x.d = 3; x.i = 3; x.due = DAY + 30; }
+    });
+    const plan = F.planSession(rec, op, DAY, seeded(2));
+    assert.equal(plan.filter(p => factOf(rec, op, p.key).s === F.UNSEEN).length, 0);
+});
