@@ -907,6 +907,14 @@ Nothing else in the report changes, and nothing the learner sees changes. App ve
 
 **Tests**: `tests/facts.test.js` checks that a right answer with no time changes nothing and a wrong one still counts. Checked in Chromium with a stand-in Compass voice kit: a wrong number heard, then the right one 7 s later and Enter: untimed, the fact stays unseen; the right number heard at once and again 7 s later: timed at 0.2 s, fluent; typed after 7 s with the microphone on: untimed; heard and sent at once: fluent. No page errors.
 
+### Decision 39: Each Spoken Answer Notes How Loud the Microphone Was (9 December 2026)
+
+**Decision**: When the learner answers out loud, each report item carries `mic: { peak, room }`: the loudest the microphone was while the problem was on screen, and its typical level (the median), on the voice kit's own 0 to 1 scale. Each part report carries `voiceRoom: { answers, withOthers, others }`, the kit's own count, since the last part report, of numbers heard, numbers heard among other words, and other words heard with no number. Levels and counts only; no sound is kept. App version 1.27.0. Nothing the learner sees or how answers are scored changes.
+
+**Why**: Decision 38 stopped microphone trouble from sending known facts back, but not the trouble itself. On a pilot learner's school-day sessions the recognizer often took his answer only after he repeated it ("nine nine nine", "fifty fifty fifty" after 46 s), on both of the tablets he has used, while an adult's answers on the same kind of tablet were taken at once. The session recordings show the screen but carry no sound, so they cannot say which of three things happened: a loud room (high `room`), a voice too quiet for the kit's loudness gate (low `peak`), or a voice heard loud and clear that the recognizer did not take (high `peak` over a quiet `room`), which would point at the recognizer and a child's voice. These notes answer that from the next session, without anyone at the device.
+
+**Tests**: checked in Chromium with a stand-in voice kit whose loudness and counts are set by the test: a problem answered at 0.9 over a room at 0.1 reports `peak 0.9, room 0.13`; at 0.55, `peak 0.55`; two other words counted by the kit appear as `others: 2` in the part report. No page errors.
+
 ## Lessons Learned
 
 ### 1. Simplicity is Hard
