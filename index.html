@@ -910,6 +910,9 @@
             const MAX_LEARNING = 6;       // no new facts while this many are being learned
             const MAX_RULE_FACTS = 3;     // n + 0, n × 1 and the like, per set
             const DUE_WHILE_NEW = 5;      // review places while new facts are still coming
+            const WEAK_WEIGHT = 4;        // a Learning fact this weak was missed, or slow again and again (Decision 37)
+            const NEW_FIRST = 2;          // new facts placed before reviews while new facts are open (Decision 37)
+            const IGNORE_SLOW_MS = 30000; // a right answer slower than this is not recorded (Decision 37)
             const CHECKIN_SLIPS_ALLOWED = 1; // more slips than this bring the operation back
             const FLUENT_FLOOR_MS = 3000; // the 3 s of Decision 18
             const TYPING_MARGIN_MS = 1500;
@@ -1069,6 +1072,10 @@
                     rec.typing = rec.typing == null ? ms : Math.round(rec.typing * 0.7 + ms * 0.3);
                 }
                 if (!correct) return slip(f, today, 4);
+                // A right answer after half a minute says the learner was away
+                // or the microphone missed them, not how well they know the
+                // fact: it changes nothing (Decision 37).
+                if (ms != null && ms > IGNORE_SLOW_MS) return;
                 if (!fluent) return f.s === MASTERED ? rust(f, today) : slip(f, today, 2);
                 f.w = Math.max(0, f.w - 3);
                 if (f.s === UNSEEN) {
@@ -1278,17 +1285,29 @@
                 // rest of the table keeps coming.
                 const due = shuffle(all.filter(i => (facts[i].s === FLUENT || facts[i].s === MASTERED) && facts[i].due <= today), rand)
                     .sort((a, b) => facts[a].s - facts[b].s || facts[a].due - facts[b].due);
+                // New facts tier by tier, with rule facts (n × 1, n + 0) after
+                // every other fact: they are known by rule, and each one
+                // introduced takes a new fact's place (Decision 37).
                 const unseen = shuffle(all.filter(i => facts[i].s === UNSEEN), rand)
-                    .sort((a, b) => TABLE[op][a].tier - TABLE[op][b].tier || TABLE[op][a].trivial - TABLE[op][b].trivial);
-                const learningCount = learning.length;
+                    .sort((a, b) => TABLE[op][a].trivial - TABLE[op][b].trivial || TABLE[op][a].tier - TABLE[op][b].tier);
+                // New facts wait while several facts are weak (missed, or slow
+                // again and again). A fact answered right but slow once is
+                // practised alongside new ones and does not hold them back
+                // (Decision 37).
+                const learningCount = learning.filter(i => facts[i].w >= WEAK_WEIGHT).length;
                 const newRoom = Math.max(0, (MAX_LEARNING - learningCount) * 2);
+                // The first new facts go in before the reviews, so a day full of
+                // facts being made fast still brings something new.
+                const firstNew = unseen.slice(0, Math.min(NEW_FIRST, newRoom, SESSION - picks.length));
+                firstNew.forEach(i => take(i));
                 const knownLeft = all.some(i => (facts[i].s === FLUENT || facts[i].s === MASTERED) && facts[i].due > today);
                 const dueRoom = unseen.length > 0 && newRoom > 0
                     ? DUE_WHILE_NEW
                     : Math.max(4, SESSION - picks.length - (knownLeft ? 2 : 0));
                 due.slice(0, dueRoom).forEach(i => take(i));
 
-                unseen.slice(0, Math.min(newRoom, SESSION - picks.length)).forEach(i => take(i));
+                unseen.slice(firstNew.length, firstNew.length + Math.max(0, Math.min(newRoom - firstNew.length, SESSION - picks.length)))
+                    .forEach(i => take(i));
 
                 const known = shuffle(all.filter(i => !used.has(i) && (facts[i].s === FLUENT || facts[i].s === MASTERED)), rand);
                 known.slice(0, SESSION - picks.length).forEach(i => take(i));
@@ -1503,7 +1522,7 @@
         // one. On alternate days the operations are interleaved in one set
         // (`runMode` below).
         // The practice rules themselves live in AutomathCore, above.
-        const APP_VERSION = '1.24.0';
+        const APP_VERSION = '1.25.0';
         const OPERATIONS = ['addition', 'subtraction', 'multiplication', 'division'];
         const OPERATION_NAMES = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division' };
         const FEEDBACK_MS = 400;     // a right answer: its number and a tick, then the next problem
