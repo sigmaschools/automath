@@ -894,6 +894,19 @@ Nothing else in the report changes, and nothing the learner sees changes. App ve
 
 **Tests**: `tests/facts.test.js` checks that a right answer after 45 s changes nothing and a wrong one still counts; that new facts come while many facts are right but not yet fast; that they still wait while 6 facts are being missed; that rule facts come after the other new facts; and that a learner who is always right, often slow and sometimes away for a minute meets new facts every day for 20 days. The four new behaviours fail on 1.24.0.
 
+### Decision 38: A Right Answer Slowed by the Microphone Is Not Timed (9 December 2026)
+
+**Decision**: Two changes to how a spoken answer is timed. App version 1.26.0.
+
+1. **Repeating the answer keeps the first time.** When the same number is heard again for a problem (the learner says it twice, or the recognizer sends it again), the answer is timed to when it was first said, not the last time.
+2. **Microphone trouble makes a right answer untimed.** If another number was heard for the problem before the one sent, or the microphone was on and the learner typed the answer instead, a right answer that is not fast is recorded without a time: it neither counts as fast nor sends the fact back. A fast one still counts, and a wrong answer counts as wrong. The report item carries `voiceTrouble: true`.
+
+**Why**: on one tablet a pilot learner's answers looked slow (41% over 6 seconds), though an adult watching saw him answer at once. The session recordings showed why. While he answered 4 − 1, the answer box filled with 1, 70, 18, 90, 0, 1, 8, 6, 0 and 2 over 90 seconds before 3 was heard and he pressed Enter. On 9 × 5 the box stayed empty for 108 seconds before he typed 45; on 10 × 5 it showed 2, 3, 1, 4, 5 before he typed 50. A repeated answer ("nine nine nine") was timed to the last repetition. These are failures of the speech recognizer on that device, not of recall, and timing them as recall sent known facts back to Learning. An answer spoiled by a failure is not scored.
+
+**What it cannot tell**: a recognizer that hears nothing at all, then hears the right number, looks the same as a learner who thought for that long. Such answers are still timed (and ignored past 30 s, Decision 37). Using the microphone's loudness to find when the learner started speaking was considered and left out: a television or a sibling would make answers look fast.
+
+**Tests**: `tests/facts.test.js` checks that a right answer with no time changes nothing and a wrong one still counts. Checked in Chromium with a stand-in Compass voice kit: a wrong number heard, then the right one 7 s later and Enter: untimed, the fact stays unseen; the right number heard at once and again 7 s later: timed at 0.2 s, fluent; typed after 7 s with the microphone on: untimed; heard and sent at once: fluent. No page errors.
+
 ## Lessons Learned
 
 ### 1. Simplicity is Hard

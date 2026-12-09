@@ -1074,8 +1074,9 @@
                 if (!correct) return slip(f, today, 4);
                 // A right answer after half a minute says the learner was away
                 // or the microphone missed them, not how well they know the
-                // fact: it changes nothing (Decision 37).
-                if (ms != null && ms > IGNORE_SLOW_MS) return;
+                // fact: it changes nothing (Decision 37). Nor does one with
+                // no time, such as one slowed by the microphone (Decision 38).
+                if (ms == null || ms > IGNORE_SLOW_MS) return;
                 if (!fluent) return f.s === MASTERED ? rust(f, today) : slip(f, today, 2);
                 f.w = Math.max(0, f.w - 3);
                 if (f.s === UNSEEN) {
@@ -1522,7 +1523,7 @@
         // one. On alternate days the operations are interleaved in one set
         // (`runMode` below).
         // The practice rules themselves live in AutomathCore, above.
-        const APP_VERSION = '1.25.0';
+        const APP_VERSION = '1.26.0';
         const OPERATIONS = ['addition', 'subtraction', 'multiplication', 'division'];
         const OPERATION_NAMES = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division' };
         const FEEDBACK_MS = 400;     // a right answer: its number and a tick, then the next problem
@@ -1714,7 +1715,8 @@
             state: null,      // kit: the hands-free listener's state
             ear: null,        // kit: the hands-free listener
             held: null,       // { n, heard, ms }: a heard number in the box, waiting for Enter (Decision 31)
-            last: null        // { values, text }: what was last heard for this problem, for the report
+            last: null,       // { values, text }: what was last heard for this problem, for the report
+            others: false     // another number was heard for this problem first (Decision 38)
         };
 
         // The largest answer of each operation's facts, so the kit can report a
@@ -1956,6 +1958,11 @@
         function voiceHeard(n, ms, heard) {
             if (!awaitingAnswer || n === null) return;
             voice.last = heard;
+            // The same number heard again (the learner repeats it, or the
+            // recognizer sends it again) keeps the time it was first said
+            // (Decision 38).
+            if (voice.held && voice.held.n === n && voice.held.ms != null && (ms == null || voice.held.ms <= ms)) ms = voice.held.ms;
+            if (voice.held && voice.held.n !== n) voice.others = true;
             voice.held = { n, heard, ms };
             answerInput.value = String(n);
             if (!useKeypad) answerInput.select();
@@ -2062,6 +2069,7 @@
         function voiceProblemShown() {
             voice.held = null;
             voice.last = null;
+            voice.others = false;
             if (voiceEngine === 'kit') {
                 renderVoice();
                 if (voice.ear) {
@@ -2287,6 +2295,11 @@
             voiceAnswered();
 
             const ms = spoken ? spoken.ms : responseMs();
+            // Its time says nothing about recall when the microphone got in
+            // the way: other numbers were heard first, or the learner had
+            // the microphone on and typed instead (Decision 38).
+            const voiceTrouble = voice.on && (voice.others || !spoken);
+            voice.others = false;
             const isCorrect = userAnswer === currentProblemData.answer;
             const wait = showFeedback(isCorrect, userAnswer);
 
@@ -2298,7 +2311,10 @@
             const fluent = AutomathFacts.isFluent(record, isCorrect, ms);
             const key = currentProblemData.key
                 || AutomathCore.normalizeProblem(currentProblemData.num1, currentProblemData.num2, currentProblemData.operator);
-            AutomathFacts.recordAnswer(record, selectedOperation, key, isCorrect, ms, today);
+            // A right answer slowed by the microphone is recorded untimed: it
+            // neither counts as fast nor sends the fact back (Decision 38).
+            AutomathFacts.recordAnswer(record, selectedOperation, key, isCorrect,
+                voiceTrouble && isCorrect && !fluent ? null : ms, today);
             sessionHistory.push({
                 operation: selectedOperation,
                 key: key,
@@ -2311,6 +2327,7 @@
                 fluent: fluent,
                 ms: ms,
                 voice: !!spoken,
+                voiceTrouble: voiceTrouble,
                 heard: heard
             });
 
@@ -2461,6 +2478,7 @@
                     ms: item.ms,
                     voice: item.voice || undefined,
                     heard: item.heard,
+                    voiceTrouble: item.voiceTrouble || undefined,
                     outlier: item.ms != null && item.ms > AutomathCore.OUTLIER_MS
                 })),
                 appVersion: APP_VERSION
