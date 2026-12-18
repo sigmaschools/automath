@@ -1,6 +1,7 @@
-// The GitHub Actions workflows keep three habits, so a change to one cannot quietly drop them:
+// The GitHub Actions workflows keep four habits, so a change to one cannot quietly drop them:
 // every action is pinned to a full commit (a tag can be moved to other code, a commit cannot),
-// every workflow names its permissions, and no checkout leaves a token behind for later steps.
+// every workflow names its permissions and none of them is a write, no checkout leaves a token
+// behind for later steps, and no workflow reads a secret (this repository's CI needs none).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -18,7 +19,7 @@ function problems(name, text) {
         if (!/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(uses[1])) {
             found.push(`${name}:${i + 1} ${uses[1]} is not pinned to a full commit`);
         }
-        if (/^actions\/checkout@/.test(uses[1])) {
+        if (/^actions\/checkout@/i.test(uses[1])) {
             // The step runs to the next list item at the same indent
             const indent = line.match(/^\s*/)[0].length;
             const rest = lines.slice(i + 1);
@@ -30,11 +31,20 @@ function problems(name, text) {
         }
     });
     if (!/^permissions:/m.test(text)) found.push(`${name} names no permissions at the top`);
+    if (/^\s*permissions:\s*write-all\s*$|^\s*[\w-]+:\s*write\s*$/m.test(text)) {
+        found.push(`${name} gives a job write access`);
+    }
+    if (/\$\{\{[^}]*\bsecrets\b|\bsecrets:\s*inherit\b/.test(text)) found.push(`${name} reads a secret`);
     return found;
 }
 
-test('the workflow check catches a moved tag, a kept token and missing permissions', () => {
+test('the workflow check catches a moved tag, a kept token, missing or write permissions and a secret', () => {
     const pinned = 'actions/checkout@' + 'a'.repeat(40);
+    const top = 'permissions:\n  contents: read\n';
+    assert.equal(problems('x.yml', 'permissions: write-all\njobs: {}\n').length, 1);
+    assert.equal(problems('x.yml', `${top}jobs:\n  a:\n    permissions:\n      contents: write\n`).length, 1);
+    assert.equal(problems('x.yml', `${top}jobs:\n  a:\n    steps:\n      - run: echo \${{ secrets.KEY }}\n`).length, 1);
+    assert.equal(problems('x.yml', `${top}jobs:\n  a:\n    uses: ./.github/workflows/b.yml\n    secrets: inherit\n`).length, 2);
     assert.equal(problems('x.yml', 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n').length, 3);
     assert.equal(problems('x.yml', `permissions:\n  contents: read\njobs:\n  a:\n    steps:\n      - uses: ${pinned}\n      - run: true\n`).length, 1);
     assert.deepEqual(problems('x.yml',
