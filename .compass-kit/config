@@ -1,0 +1,5 @@
+# Automath is one page with its own styles: it takes only the tokens and the typeface.
+design_dir=ui
+design_files=tokens
+# Its numbered decisions are its one decision log.
+decision_log=DESIGN_RATIONALE.md

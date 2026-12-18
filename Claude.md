@@ -1,5 +1,11 @@
 # Claude Instructions for Automath Project
 
+The rules every agent follows here are in AGENTS.md and in the first-party rules it points to. Both are loaded below; this file adds the detail of this app.
+
+@AGENTS.md
+
+@.compass-kit/RULES.md
+
 ## ⚠️ IMPORTANT: Read This First
 
 Before making **any changes** to this project, you MUST read these two documents:

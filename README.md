@@ -4,6 +4,9 @@ A minimal, research-backed math practice app for K-5 students to develop automat
 
 Automath runs inside Compass, Sigma's school shell, as the daily math warm-up. It is hosted on Vercel at https://sigma-automath.vercel.app/ (Decision 27); there is no standalone mode.
 
+**Kind:** first-party app
+**Owning project:** Automath project
+
 ![Automath Screenshot](https://img.shields.io/badge/Grade-K--5-blue) ![No Dependencies](https://img.shields.io/badge/dependencies-none-green) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ## What is Automath?
