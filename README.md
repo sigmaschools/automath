@@ -125,7 +125,7 @@ python3 -m http.server 8000
 
 ## Documentation
 
-- **[Claude.md](./Claude.md)** - Quick start guide and project overview
+- **[CLAUDE.md](./CLAUDE.md)** - Quick start guide and project overview
 - **[PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md)** - Technical documentation and architecture decisions
 - **[DESIGN_RATIONALE.md](./DESIGN_RATIONALE.md)** - Educational philosophy and design principles
 

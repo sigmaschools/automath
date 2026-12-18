@@ -94,7 +94,7 @@ Before implementing any change, ask:
 /home/user/automath/
 ├── automath.html              # Main application (edit this)
 ├── index.html                 # The page Vercel serves (copy of automath.html)
-├── Claude.md                  # This file - start here every session
+├── CLAUDE.md                  # This file - start here every session
 ├── README.md                  # GitHub repository readme
 ├── PROJECT_CONTEXT.md         # Technical documentation - READ THIS
 ├── DESIGN_RATIONALE.md        # Design philosophy and the numbered Decisions - READ THIS
@@ -198,4 +198,4 @@ The goal is **automaticity through low-pressure, adaptive practice**.
 
 **Human collaborator: When starting a new session, please ask Claude to read this file first.**
 
-Example: "Read Claude.md, then [your task]"
+Example: "Read CLAUDE.md, then [your task]"
