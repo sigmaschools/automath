@@ -183,7 +183,7 @@
 /home/user/automath/
 ├── automath.html          # Main application file
 ├── index.html             # The page Vercel serves (copy of automath.html)
-├── Claude.md              # Entry point - read this first each session
+├── CLAUDE.md              # Entry point - read this first each session
 ├── PROJECT_CONTEXT.md     # This file - technical documentation
 ├── DESIGN_RATIONALE.md    # Conceptual and decision documentation
 ├── README.md              # GitHub repository readme
