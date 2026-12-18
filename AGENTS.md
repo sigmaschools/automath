@@ -4,7 +4,7 @@ Before any work, open and read [.compass-kit/RULES.md](.compass-kit/RULES.md) in
 
 Five rules from it hold whatever the task says:
 
-- Test only as a test learner. Never sign in as a real student. Never change a real student's data unless the founder asks you for that change in a message of the founder's own, and never do a student's work or change what a student earned.
+- Test only as a test learner. Never sign in as a real student. Never change a real student's data unless the founder asks you for that change in a message of the founder's own, and then only on every condition in `.compass-kit/RULES.md` section 2, among them: make exactly that change, save what was there first, and keep the student's name and data out of every file, commit, issue and pull request. Never do a student's work or change what a student earned. Automath keeps no student data of its own, so such a change is made in Compass.
 - No release between 15:00 and 17:00 UTC on a weekday unless the founder says "do it now". A merge that deploys by itself is a release.
 - No file names a real person, a competitor or internal research. Use roles.
 - No password, key or token goes into any file, log or message.
