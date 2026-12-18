@@ -18,11 +18,7 @@ Automath is the daily math warm-up: a few minutes of basic arithmetic facts for 
 
 Open `automath.html` in a browser to play it. Run `node --test` before every pull request; `node tests/simulate.js` and `node tests/simulate-days.js` show what a change does to simulated learners. After changing `automath.html`, copy it to `index.html`, the page that is served. [CLAUDE.md](CLAUDE.md) has the detail, and it applies to every agent, whatever tool it runs in.
 
-Before pushing, run the first-party checks with the names list from a read-only checkout of the Compass repository:
-
-```bash
-COMPASS_FORBIDDEN_TERMS_FILE=<compass checkout>/internal/forbidden-terms.txt bash .compass-kit/run-checks.sh
-```
+Before pushing, also run `bash .compass-kit/check-no-credentials.sh`.
 
 ## Read before changing things
 
