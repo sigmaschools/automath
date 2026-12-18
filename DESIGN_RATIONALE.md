@@ -915,6 +915,16 @@ Nothing else in the report changes, and nothing the learner sees changes. App ve
 
 **Tests**: checked in Chromium with a stand-in voice kit whose loudness and counts are set by the test: a problem answered at 0.9 over a room at 0.1 reports `peak 0.9, room 0.13`; at 0.55, `peak 0.55`; two other words counted by the kit appear as `others: 2` in the part report. No page errors.
 
+### Decision 40: Keep Reading a Teen/Ty Mix-Up as the Answer (18 December 2026)
+
+**Decision**: Decision 31's teen/ty reading stays as it is: when the answer is 13 to 19 and its "-ty" partner is heard (30 to 90), or the other way round, the box shows the answer. Nothing in the app changes.
+
+**Founder decided**: keep it, knowing it departs from Compass app contract 1.12, section 15, rule 4 ("before a heard answer counts, an app must not mark it, or change what it shows, by whether it is right"), as #29 pointed out. The founder also ruled out the answer-blind alternative suggested in #29 and compass-lab #305, showing both numbers whenever a teen or its partner is heard and letting the child tap one: it is a bad option and is not to be built here.
+
+**Agent inferred**: the hole the contract names is small in practice. It covers only an answer's own teen/ty partner, and a child would have to notice the trick to use it (say "thirty" for 6 + 7 and see 13). The help is real: the pilot learner's spoken answers include "ninety" for 19 (#40). Each such answer keeps `heard` in its report item, so Compass data can show how often it happens.
+
+**Agent default (vetoable)**: none.
+
 ## Lessons Learned
 
 ### 1. Simplicity is Hard
